@@ -1,0 +1,136 @@
+<mxfile host="app.diagrams.net" agent="Gemini">
+  <diagram id="srwms-class" name="SRWMS Class Diagram">
+    <mxGraphModel dx="2432" dy="1003" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cls-title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=15;fontColor=#0f172a;" value="SRWMS Class Diagram" vertex="1">
+          <mxGeometry height="30" width="560" x="520" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-user" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;" value="User" vertex="1">
+          <mxGeometry height="220" width="240" x="660" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-user-attrs" parent="cls-user" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="- userId: String&#xa;- name: String&#xa;- email: String&#xa;- passwordHash: String&#xa;- role: RoleEnum&#xa;- isActive: Boolean" vertex="1">
+          <mxGeometry height="106" width="240" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-user-methods" parent="cls-user" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="+ register(): Boolean&#xa;+ login(): SessionToken&#xa;+ logout(): void&#xa;+ getRole(): RoleEnum" vertex="1">
+          <mxGeometry height="86" width="240" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-customer" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;" value="Customer" vertex="1">
+          <mxGeometry height="165" width="230" x="70" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-customer-attrs" parent="cls-customer" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="- phone: String&#xa;- address: String" vertex="1">
+          <mxGeometry height="52" width="230" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-customer-methods" parent="cls-customer" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="+ submitRequest(data): Ticket&#xa;+ cancelRequest(ticketId): Boolean&#xa;+ submitFeedback(ticketId, fb): void" vertex="1">
+          <mxGeometry height="85" width="230" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-tech" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;" value="Technician" vertex="1">
+          <mxGeometry height="165" width="240" x="380" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-tech-attrs" parent="cls-tech" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="- specialty: String&#xa;- availability: StatusEnum" vertex="1">
+          <mxGeometry height="52" width="240" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-tech-methods" parent="cls-tech" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="+ viewAssignedOrders(): List&#xa;+ updateStatus(ticketId, st): void&#xa;+ addWorkNotes(ticketId, note): void" vertex="1">
+          <mxGeometry height="85" width="240" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-manager" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;" value="Manager" vertex="1">
+          <mxGeometry height="175" width="250" x="700" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-manager-attrs" parent="cls-manager" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="- department: String" vertex="1">
+          <mxGeometry height="42" width="250" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-manager-methods" parent="cls-manager" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="+ viewUnassigned(): List&#xa;+ assignTech(ticketId, techId): void&#xa;+ reassignTech(ticketId, techId): void&#xa;+ generateReport(range): Report" vertex="1">
+          <mxGeometry height="105" width="250" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-admin" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;" value="Admin" vertex="1">
+          <mxGeometry height="155" width="230" x="1030" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-admin-attrs" parent="cls-admin" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="- permissionScope: String" vertex="1">
+          <mxGeometry height="42" width="230" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-admin-methods" parent="cls-admin" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="+ manageUsers(): void&#xa;+ assignRole(userId, role): void&#xa;+ deactivateAccount(userId): void" vertex="1">
+          <mxGeometry height="85" width="230" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-req" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;" value="ServiceRequest" vertex="1">
+          <mxGeometry height="260" width="275" x="250" y="685" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-req-attrs" parent="cls-req" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="- ticketId: String&#xa;- category: String&#xa;- description: String&#xa;- status: RequestStatus&#xa;- workNotes: String&#xa;- createdAt: DateTime&#xa;- updatedAt: DateTime" vertex="1">
+          <mxGeometry height="132" width="275" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-req-methods" parent="cls-req" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="+ generateTicketId(): String&#xa;+ transitionStatus(next): Boolean&#xa;+ setTechnician(techId): void&#xa;+ getElapsedHours(): Number" vertex="1">
+          <mxGeometry height="100" width="275" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-feedback" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;" value="Feedback" vertex="1">
+          <mxGeometry height="175" width="240" x="680" y="715" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-feedback-attrs" parent="cls-feedback" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="- feedbackId: String&#xa;- rating: Integer (1..5)&#xa;- comment: String&#xa;- submittedAt: DateTime" vertex="1">
+          <mxGeometry height="82" width="240" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-feedback-methods" parent="cls-feedback" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="+ validateRating(): Boolean&#xa;+ save(): Boolean" vertex="1">
+          <mxGeometry height="65" width="240" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-report" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;" value="Report" vertex="1">
+          <mxGeometry height="200" width="250" x="1030" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-report-attrs" parent="cls-report" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="- reportId: String&#xa;- pendingCount: Integer&#xa;- completedCount: Integer&#xa;- overdueCount: Integer&#xa;- generatedAt: DateTime" vertex="1">
+          <mxGeometry height="102" width="250" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-report-methods" parent="cls-report" style="text;strokeColor=#334155;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;overflow=fill;rotatable=0;fontSize=11;whiteSpace=wrap;html=1;" value="+ compileMetrics(): void&#xa;+ exportSummary(): SummaryDTO" vertex="1">
+          <mxGeometry height="70" width="250" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="inh-cust" edge="1" parent="1" source="cls-customer" style="endArrow=block;endFill=0;html=1;strokeColor=#334155;strokeWidth=1.5;edgeStyle=orthogonalEdgeStyle;" target="cls-user">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="185" y="335" />
+              <mxPoint x="710" y="335" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inh-tech" edge="1" parent="1" source="cls-tech" style="endArrow=block;endFill=0;html=1;strokeColor=#334155;strokeWidth=1.5;edgeStyle=orthogonalEdgeStyle;" target="cls-user">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="500" y="335" />
+              <mxPoint x="750" y="335" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inh-mgr" edge="1" parent="1" source="cls-manager" style="endArrow=block;endFill=0;html=1;strokeColor=#334155;strokeWidth=1.5;edgeStyle=orthogonalEdgeStyle;" target="cls-user">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="825" y="335" />
+              <mxPoint x="810" y="335" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inh-admin" edge="1" parent="1" source="cls-admin" style="endArrow=block;endFill=0;html=1;strokeColor=#334155;strokeWidth=1.5;edgeStyle=orthogonalEdgeStyle;" target="cls-user">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1145" y="335" />
+              <mxPoint x="860" y="335" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel-cust-req" edge="1" parent="1" source="cls-customer" style="endArrow=open;html=1;strokeColor=#1e293b;strokeWidth=1.4;fontSize=11;edgeStyle=orthogonalEdgeStyle;" target="cls-req" value="submits&#xa;1          0..*">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="185" y="815" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel-tech-req" edge="1" parent="1" source="cls-tech" style="endArrow=open;html=1;strokeColor=#1e293b;strokeWidth=1.4;fontSize=11;" target="cls-req" value="executes&#xa;0..1       0..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-mgr-req" edge="1" parent="1" source="cls-manager" style="endArrow=open;html=1;strokeColor=#1e293b;strokeWidth=1.4;fontSize=11;" target="cls-req" value="assigns&#xa;1          0..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-req-fb" edge="1" parent="1" source="cls-req" style="endArrow=diamond;endFill=1;html=1;strokeColor=#1e293b;strokeWidth=1.4;fontSize=11;" target="cls-feedback" value="has&#xa;1          0..1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-mgr-rep" edge="1" parent="1" source="cls-manager" style="endArrow=open;html=1;strokeColor=#1e293b;strokeWidth=1.4;fontSize=11;" target="cls-report" value="generates&#xa;1          0..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
