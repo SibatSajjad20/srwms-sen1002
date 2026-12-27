@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRWMS — Service Request Management</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafb;
+      --border: #e2e5ea;
+      --border-strong: #cbd2d9;
+      --text: #1a202c;
+      --muted: #64748b;
+      --accent: #1e293b;
+      --accent-hover: #334155;
+      --danger: #b91c1c;
+      --ok: #15803d;
+      --warn: #b45309;
+      --info: #1d4ed8;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      font-weight: 700;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 5px 9px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      letter-spacing: 0.03em;
+    }
+    .brand-title {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .brand-sub { color: var(--muted); font-size: 12px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .session-text {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .container { max-width: 1160px; margin: 24px auto; padding: 0 24px 48px; }
+
+    .flash {
+      display: none;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      font-size: 13.5px;
+    }
+    .flash.visible { display: block; }
+
+    .auth-wrap {
+      max-width: 400px;
+      margin: 48px auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .card-spaced { margin-bottom: 18px; }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-head h2, .card-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .hint { color: var(--muted); font-size: 12.5px; }
+
+    .field { margin-bottom: 14px; }
+    .field-reset { margin: 0; }
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(30, 41, 59, 0.12);
+    }
+
+    button {
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.ghost {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    button.ghost:hover { background: var(--surface-subtle); }
+    button.danger { background: var(--danger); border-color: var(--danger); }
+    button.sm { padding: 5px 10px; font-size: 12.5px; }
+    .auth-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .auth-actions button { flex: 1; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filters input, .filters select { width: auto; min-width: 170px; padding: 7px 10px; }
+    .role-select { width: auto; padding: 5px 8px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-subtle); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+      background: #f1f5f9;
+    }
+    .badge.pending { background: #f1f5f9; color: #475569; }
+    .badge.assigned { background: #dbeafe; color: #1e40af; }
+    .badge.progress { background: #fef3c7; color: #92400e; }
+    .badge.completed { background: #dcfce7; color: #166534; }
+    .badge.cancelled { background: #fee2e2; color: #991b1b; }
+    .badge.overdue { background: #fee2e2; color: #991b1b; margin-left: 6px; }
+
+    .inline-form { display: grid; grid-template-columns: 180px 1fr auto; gap: 10px; align-items: end; }
+    @media (max-width: 720px) { .inline-form { grid-template-columns: 1fr; } }
+
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .actions-cell select { width: auto; padding: 5px 8px; font-size: 12.5px; }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .backdrop.open { display: flex; }
+    .drawer {
+      width: min(420px, 100%);
+      background: var(--surface);
+      height: 100%;
+      padding: 22px;
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .drawer-desc { margin: 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">SRWMS</span>
+        <div>
+          <div class="brand-title">Service Request & Work Order Management</div>
+          <div class="brand-sub">SEN-1002 · BSCS-3B</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="sessionInfo" class="session-text"></span>
+        <button id="logoutBtn" type="button" class="ghost sm hidden">Logout</button>
+        <button id="resetBtn" type="button" class="ghost sm">Reset Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="flash" class="flash" role="status" aria-live="polite"></div>
+
+    <section id="authSection" class="auth-wrap">
+      <div id="loginCard" class="card">
+        <div class="card-head">
+          <h2>Sign In</h2>
+        </div>
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" value="customer@srwms.local" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" value="12345678" autocomplete="current-password" />
+        </div>
+        <div class="auth-actions">
+          <button id="loginBtn" type="button">Sign In</button>
+          <button id="showRegisterBtn" type="button" class="ghost">Register</button>
+        </div>
+      </div>
+
+      <div id="registerCard" class="card hidden">
+        <div class="card-head">
+          <h3>Create Account</h3>
+        </div>
+        <div class="field">
+          <label for="regName">Full Name</label>
+          <input id="regName" type="text" placeholder="Full name" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" type="email" placeholder="you@srwms.local" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="regPassword">Password</label>
+          <input id="regPassword" type="password" placeholder="At least 6 characters" autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label for="regRole">Role</label>
+          <select id="regRole">
+            <option value="Customer">Customer</option>
+            <option value="Technician">Technician</option>
+            <option value="Manager">Manager</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div class="auth-actions">
+          <button id="registerBtn" type="button">Register Account</button>
+          <button id="showLoginBtn" type="button" class="ghost">Back to Sign In</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="appSection" class="hidden">
+      <div class="kpi-grid" id="reportMetrics"></div>
+
+      <div id="customerPanel" class="card card-spaced hidden">
+        <div class="card-head">
+          <h3>New Service Request</h3>
+        </div>
+        <div class="inline-form">
+          <div class="field field-reset">
+            <label for="reqCategory">Category</label>
+            <select id="reqCategory">
+              <option value="Electrical">Electrical</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="HVAC">HVAC</option>
+              <option value="Network">Network</option>
+            </select>
+          </div>
+          <div class="field field-reset">
+            <label for="reqDesc">Issue Description</label>
+            <input id="reqDesc" type="text" placeholder="Describe the issue and location" />
+          </div>
+          <button id="submitReqBtn" type="button">Submit Ticket</button>
+        </div>
+      </div>
+
+      <div class="card card-spaced">
+        <div class="card-head">
+          <h3>Service Requests & Work Orders</h3>
+          <span id="resultCount" class="hint">0 shown</span>
+        </div>
+        <div class="toolbar">
+          <div class="filters">
+            <label for="searchInput" class="hidden">Search requests</label>
+            <input id="searchInput" type="search" placeholder="Search ticket, category, notes..." />
+            <label for="statusFilter" class="hidden">Filter by status</label>
+            <select id="statusFilter">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="requestsTable"></table>
+        </div>
+      </div>
+
+      <div id="adminPanel" class="card hidden">
+        <div class="card-head">
+          <h3>User Directory & Role Management</h3>
+          <button id="removeDisabledBtn" type="button" class="danger sm hidden">Remove Disabled</button>
+        </div>
+        <div class="table-wrap">
+          <table id="usersTable"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="drawerBackdrop" class="backdrop">
+    <aside class="drawer" id="drawerContent"></aside>
+  </div>
+
+  <script>
+    const STATES = ["Pending", "Assigned", "In Progress", "Completed"];
+    const STORAGE_KEY = "srwms_proto_v5";
+    let flashTimer = null;
+
+    function hashPassword(pw) {
+      let h = 0;
+      for (let i = 0; i < pw.length; i += 1) h = (h * 31 + pw.charCodeAt(i)) >>> 0;
+      return "h_" + h.toString(16);
+    }
+
+    function seedData() {
+      const now = Date.now();
+      return {
+        nextTicketNum: 1003,
+        users: [
+          { id: "U-1", name: "Customer Demo", email: "customer@srwms.local", passHash: hashPassword("12345678"), role: "Customer", active: true },
+          { id: "U-2", name: "Tech Demo", email: "tech@srwms.local", passHash: hashPassword("12345678"), role: "Technician", active: true },
+          { id: "U-3", name: "Manager Demo", email: "manager@srwms.local", passHash: hashPassword("12345678"), role: "Manager", active: true },
+          { id: "U-4", name: "Admin Demo", email: "admin@srwms.local", passHash: hashPassword("12345678"), role: "Admin", active: true }
+        ],
+        requests: [
+          {
+            ticketId: "SRW-1001",
+            customerEmail: "customer@srwms.local",
+            category: "Electrical",
+            description: "Flickering hallway light near Lab B",
+            status: "Pending",
+            techEmail: "",
+            notes: "",
+            rating: null,
+            feedback: "",
+            createdAt: now - 1000 * 60 * 60 * 56,
+            updatedAt: now - 1000 * 60 * 60 * 56
+          },
+          {
+            ticketId: "SRW-1002",
+            customerEmail: "customer@srwms.local",
+            category: "HVAC",
+            description: "AC thermostat stuck at 26C in Room 204",
+            status: "Assigned",
+            techEmail: "tech@srwms.local",
+            notes: "",
+            rating: null,
+            feedback: "",
+            createdAt: now - 1000 * 60 * 60 * 6,
+            updatedAt: now - 1000 * 60 * 60 * 4
+          }
+        ],
+        session: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const init = seedData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+          return init;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.users) || !Array.isArray(parsed.requests)) {
+          throw new Error("Invalid state");
+        }
+        if (typeof parsed.nextTicketNum !== "number") parsed.nextTicketNum = 1001 + parsed.requests.length;
+        if (!parsed.cleanedDisabledV1) {
+          parsed.users = parsed.users.filter(u => u.active);
+          parsed.cleanedDisabledV1 = true;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        }
+        return parsed;
+      } catch (err) {
+        const init = seedData();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+        return init;
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function flash(text) {
+      const el = document.getElementById("flash");
+      el.textContent = text;
+      el.classList.add("visible");
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => { el.classList.remove("visible"); }, 3500);
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      closeDrawer();
+      render();
+      flash("Data has been reset.");
+    }
+
+    function toggleAuthView(showRegister) {
+      document.getElementById("loginCard").classList.toggle("hidden", showRegister);
+      document.getElementById("registerCard").classList.toggle("hidden", !showRegister);
+    }
+
+    function registerUser() {
+      const state = loadState();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const pw = document.getElementById("regPassword").value;
+      const role = document.getElementById("regRole").value;
+      if (!name || !email || pw.length < 6) return flash("Enter name, valid email, and a 6+ char password.");
+      if (state.users.some(u => u.email === email)) return flash("An account with that email already exists.");
+      state.users.push({ id: "U-" + Date.now(), name, email, passHash: hashPassword(pw), role, active: true });
+      saveState(state);
+      document.getElementById("regName").value = "";
+      document.getElementById("regEmail").value = "";
+      document.getElementById("regPassword").value = "";
+      document.getElementById("loginEmail").value = email;
+      document.getElementById("loginPassword").value = "";
+      toggleAuthView(false);
+      flash("Registered " + email + " (" + role + "). You can sign in now.");
+    }
+
+    function login() {
+      const state = loadState();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pw = document.getElementById("loginPassword").value;
+      const user = state.users.find(u => u.email === email && u.passHash === hashPassword(pw));
+      if (!user) return flash("Invalid email or password.");
+      if (!user.active) return flash("Account is disabled. Contact Admin.");
+      state.session = { email: user.email, role: user.role, name: user.name, expiresAt: Date.now() + 1000 * 60 * 60 };
+      saveState(state);
+      render();
+    }
+
+    function logout() {
+      const state = loadState();
+      state.session = null;
+      saveState(state);
+      closeDrawer();
+      render();
+    }
+
+    function submitRequest() {
+      const state = loadState();
+      const s = state.session;
+      if (!s || s.role !== "Customer") return flash("Customer role required.");
+      const desc = document.getElementById("reqDesc").value.trim();
+      if (!desc) return flash("Enter an issue description.");
+      const ticketId = "SRW-" + state.nextTicketNum;
+      state.nextTicketNum += 1;
+      const now = Date.now();
+      state.requests.unshift({
+        ticketId,
+        customerEmail: s.email,
+        category: document.getElementById("reqCategory").value,
+        description: desc,
+        status: "Pending",
+        techEmail: "",
+        notes: "",
+        rating: null,
+        feedback: "",
+        createdAt: now,
+        updatedAt: now
+      });
+      document.getElementById("reqDesc").value = "";
+      saveState(state);
+      render();
+      flash("Submitted ticket " + ticketId);
+    }
+
+    function cancelRequest(ticketId) {
+      const state = loadState();
+      const req = state.requests.find(r => r.ticketId === ticketId);
+      if (!req || req.status !== "Pending") return flash("Only Pending tickets can be cancelled.");
+      req.status = "Cancelled";
+      req.updatedAt = Date.now();
+      saveState(state);
+      render();
+      flash("Cancelled " + ticketId);
+    }
+
+    function assignTech(ticketId, techEmail) {
+      const state = loadState();
+      if (!state.session || state.session.role !== "Manager") return flash("Manager role required.");
+      const req = state.requests.find(r => r.ticketId === ticketId);
+      if (!req || req.status === "Completed" || req.status === "Cancelled") return flash("Ticket is closed.");
+      req.techEmail = techEmail;
+      if (techEmail && req.status === "Pending") {
+        req.status = "Assigned";
+      } else if (!techEmail && req.status === "Assigned") {
+        req.status = "Pending";
+      }
+      req.updatedAt = Date.now();
+      saveState(state);
+      render();
+      flash(techEmail ? `Assigned ${techEmail} to ${ticketId}` : `Cleared technician on ${ticketId}`);
+    }
+
+    function openDrawer(html) {
+      const drawer = document.getElementById("drawerContent");
+      drawer.innerHTML = html;
+      document.getElementById("drawerBackdrop").classList.add("open");
+      const closeBtn = drawer.querySelector("[data-close-drawer]");
+      if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function openTechDrawer(ticketId) {
+      const state = loadState();
+      const req = state.requests.find(r => r.ticketId === ticketId);
+      if (!req) return;
+      const nextStatus = req.status === "Assigned" ? "In Progress" : "Completed";
+      openDrawer(`
+        <div class="card-head">
+          <h3>Update Work Order · <span class="mono">${escapeHtml(req.ticketId)}</span></h3>
+          <button type="button" class="ghost sm" data-close-drawer>Close</button>
+        </div>
+        <p class="hint drawer-desc">${escapeHtml(req.category)} — ${escapeHtml(req.description)}</p>
+        <div class="field">
+          <label>Status Transition</label>
+          <div><span class="badge ${statusClass(req.status)}">${escapeHtml(req.status)}</span> → <span class="badge ${statusClass(nextStatus)}">${escapeHtml(nextStatus)}</span></div>
+        </div>
+        <div class="field">
+          <label for="drawerNotes">Work Notes</label>
+          <textarea id="drawerNotes" rows="4" placeholder="Parts replaced, checks performed...">${escapeHtml(req.notes || "")}</textarea>
+        </div>
+        <button type="button" id="confirmTechBtn">Confirm: Move to ${nextStatus}</button>
+      `);
+      document.getElementById("confirmTechBtn").addEventListener("click", () => {
+        submitTechUpdate(ticketId, nextStatus);
+      });
+    }
+
+    function submitTechUpdate(ticketId, nextStatus) {
+      const state = loadState();
+      const s = state.session;
+      const req = state.requests.find(r => r.ticketId === ticketId);
+      if (!s || s.role !== "Technician" || !req || req.techEmail !== s.email) return flash("Unauthorized.");
+      const idx = STATES.indexOf(req.status);
+      if (idx < 1 || STATES[idx + 1] !== nextStatus) return flash("Invalid transition.");
+      req.notes = document.getElementById("drawerNotes").value.trim();
+      req.status = nextStatus;
+      req.updatedAt = Date.now();
+      saveState(state);
+      closeDrawer();
+      render();
+      flash(`${ticketId} moved to ${nextStatus}.`);
+    }
+
+    function openFeedbackDrawer(ticketId) {
+      const state = loadState();
+      const req = state.requests.find(r => r.ticketId === ticketId);
+      if (!req || req.status !== "Completed") return;
+      openDrawer(`
+        <div class="card-head">
+          <h3>Rate Service · <span class="mono">${escapeHtml(req.ticketId)}</span></h3>
+          <button type="button" class="ghost sm" data-close-drawer>Close</button>
+        </div>
+        <p class="hint drawer-desc">${escapeHtml(req.description)}</p>
+        <div class="field">
+          <label for="drawerRating">Rating (1–5)</label>
+          <select id="drawerRating">
+            <option value="5">5 — Excellent</option>
+            <option value="4">4 — Good</option>
+            <option value="3">3 — Fair</option>
+            <option value="2">2 — Poor</option>
+            <option value="1">1 — Unsatisfactory</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="drawerComment">Comment</label>
+          <textarea id="drawerComment" rows="3" placeholder="Short feedback note..."></textarea>
+        </div>
+        <button type="button" id="confirmFeedbackBtn">Save Feedback</button>
+      `);
+      document.getElementById("confirmFeedbackBtn").addEventListener("click", () => {
+        submitFeedbackDrawer(ticketId);
+      });
+    }
+
+    function submitFeedbackDrawer(ticketId) {
+      const state = loadState();
+      const req = state.requests.find(r => r.ticketId === ticketId);
+      if (!req || req.status !== "Completed") return;
+      req.rating = Number(document.getElementById("drawerRating").value);
+      req.feedback = document.getElementById("drawerComment").value.trim();
+      saveState(state);
+      closeDrawer();
+      render();
+      flash("Feedback saved for " + ticketId);
+    }
+
+    function updateUserRole(email, role) {
+      const state = loadState();
+      const u = state.users.find(x => x.email === email);
+      if (!u) return;
+      u.role = role;
+      if (state.session && state.session.email === email) {
+        state.session.role = role;
+      }
+      saveState(state);
+      render();
+      flash(`Updated role for ${email} to ${role}`);
+    }
+
+    function toggleUserActive(email) {
+      const state = loadState();
+      const u = state.users.find(x => x.email === email);
+      if (!u) return;
+      u.active = !u.active;
+      const loggedOutSelf = !u.active && state.session && state.session.email === email;
+      if (loggedOutSelf) state.session = null;
+      saveState(state);
+      render();
+      flash(loggedOutSelf ? "Disabled your own account and signed out." : `Updated account status for ${email}`);
+    }
+
+    function removeDisabledUsers() {
+      const state = loadState();
+      const before = state.users.length;
+      state.users = state.users.filter(u => u.active);
+      const removed = before - state.users.length;
+      if (!removed) return flash("No disabled accounts to remove.");
+      saveState(state);
+      render();
+      flash(`Removed ${removed} disabled account${removed === 1 ? "" : "s"}.`);
+    }
+
+    function removeUser(email) {
+      const state = loadState();
+      const u = state.users.find(x => x.email === email);
+      if (!u || u.active) return;
+      state.users = state.users.filter(x => x.email !== email);
+      saveState(state);
+      render();
+      flash(`Removed ${email}`);
+    }
+
+    function statusClass(status) {
+      if (status === "Assigned") return "assigned";
+      if (status === "In Progress") return "progress";
+      if (status === "Completed") return "completed";
+      if (status === "Cancelled") return "cancelled";
+      return "pending";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    function render() {
+      const state = loadState();
+      let s = state.session;
+      if (s && Date.now() > s.expiresAt) {
+        state.session = null;
+        saveState(state);
+        s = null;
+      }
+
+      document.getElementById("authSection").classList.toggle("hidden", !!s);
+      document.getElementById("appSection").classList.toggle("hidden", !s);
+      document.getElementById("logoutBtn").classList.toggle("hidden", !s);
+      const sessionEl = document.getElementById("sessionInfo");
+      sessionEl.textContent = s ? `${s.name} (${s.role})` : "";
+      if (!s) return;
+
+      document.getElementById("customerPanel").classList.toggle("hidden", s.role !== "Customer");
+      document.getElementById("adminPanel").classList.toggle("hidden", s.role !== "Admin");
+
+      const twoDaysMs = 1000 * 60 * 60 * 48;
+      const openCount = state.requests.filter(r => r.status === "Pending" || r.status === "Assigned" || r.status === "In Progress").length;
+      const completedCount = state.requests.filter(r => r.status === "Completed").length;
+      const overdueCount = state.requests.filter(r => r.status !== "Completed" && r.status !== "Cancelled" && (Date.now() - r.createdAt) > twoDaysMs).length;
+
+      document.getElementById("reportMetrics").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Total Tickets</div><div class="kpi-val">${state.requests.length}</div></div>
+        <div class="kpi warn"><div class="kpi-label">Open Queue</div><div class="kpi-val">${openCount}</div></div>
+        <div class="kpi ok"><div class="kpi-label">Completed</div><div class="kpi-val">${completedCount}</div></div>
+        <div class="kpi danger"><div class="kpi-label">Overdue (>48h)</div><div class="kpi-val">${overdueCount}</div></div>
+      `;
+
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
+      const techs = state.users.filter(u => u.role === "Technician" && u.active);
+
+      const visibleReqs = state.requests.filter(r => {
+        if (s.role === "Customer" && r.customerEmail !== s.email) return false;
+        if (s.role === "Technician" && r.techEmail !== s.email) return false;
+        if (statusFilter !== "ALL" && r.status !== statusFilter) return false;
+        if (q) {
+          const hay = `${r.ticketId} ${r.category} ${r.description} ${r.techEmail} ${r.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("resultCount").textContent = `${visibleReqs.length} shown`;
+
+      const rows = visibleReqs.map(r => {
+        const isOverdue = r.status !== "Completed" && r.status !== "Cancelled" && (Date.now() - r.createdAt) > twoDaysMs;
+        let actions = "";
+        if (s.role === "Customer" && r.status === "Pending") {
+          actions += `<button type="button" class="danger sm" data-cancel-ticket="${escapeHtml(r.ticketId)}">Cancel</button>`;
+        }
+        if (s.role === "Customer" && r.status === "Completed" && !r.rating) {
+          actions += `<button type="button" class="sm" data-rate-ticket="${escapeHtml(r.ticketId)}">Rate</button>`;
+        }
+        if (s.role === "Manager" && r.status !== "Completed" && r.status !== "Cancelled") {
+          const opts = techs.map(t => `<option value="${escapeHtml(t.email)}" ${r.techEmail === t.email ? "selected" : ""}>${escapeHtml(t.name)}</option>`).join("");
+          actions += `<select data-assign-ticket="${escapeHtml(r.ticketId)}"><option value="">Assign tech...</option>${opts}</select>`;
+        }
+        if (s.role === "Technician" && (r.status === "Assigned" || r.status === "In Progress")) {
+          const label = r.status === "Assigned" ? "Start Job" : "Complete";
+          actions += `<button type="button" class="sm" data-tech-ticket="${escapeHtml(r.ticketId)}">${label}</button>`;
+        }
+
+        const fbText = r.rating ? `<span class="mono">${r.rating}/5</span> ${escapeHtml(r.feedback || "")}` : "<span class='hint'>—</span>";
+        return `
+          <tr>
+            <td class="mono"><strong>${escapeHtml(r.ticketId)}</strong></td>
+            <td>${escapeHtml(r.category)}</td>
+            <td>${escapeHtml(r.description)}</td>
+            <td><span class="badge ${statusClass(r.status)}">${escapeHtml(r.status)}</span>${isOverdue ? '<span class="badge overdue">Overdue</span>' : ""}</td>
+            <td class="mono">${escapeHtml(r.techEmail || "Unassigned")}</td>
+            <td>${escapeHtml(r.notes || "—")}</td>
+            <td>${fbText}</td>
+            <td><div class="actions-cell">${actions || "<span class='hint'>—</span>"}</div></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("requestsTable").innerHTML = `
+        <thead>
+          <tr><th>Ticket</th><th>Category</th><th>Description</th><th>Status</th><th>Technician</th><th>Notes</th><th>Feedback</th><th>Actions</th></tr>
+        </thead>
+        <tbody>${rows || "<tr><td colspan='8' class='hint'>No matching service requests.</td></tr>"}</tbody>
+      `;
+
+      if (s.role === "Admin") {
+        const uRows = state.users.map(u => `
+          <tr>
+            <td>${escapeHtml(u.name)}</td>
+            <td class="mono">${escapeHtml(u.email)}</td>
+            <td>
+              <select class="role-select" data-user-role="${escapeHtml(u.email)}">
+                ${["Customer", "Technician", "Manager", "Admin"].map(r => `<option ${u.role === r ? "selected" : ""}>${r}</option>`).join("")}
+              </select>
+            </td>
+            <td><span class="badge ${u.active ? "completed" : "cancelled"}">${u.active ? "Active" : "Disabled"}</span></td>
+            <td>
+              <div class="actions-cell">
+                <button type="button" class="ghost sm" data-toggle-user="${escapeHtml(u.email)}">Toggle</button>
+                ${!u.active ? `<button type="button" class="danger sm" data-remove-user="${escapeHtml(u.email)}">Remove</button>` : ""}
+              </div>
+            </td>
+          </tr>
+        `).join("");
+        const hasDisabled = state.users.some(u => !u.active);
+        document.getElementById("removeDisabledBtn").classList.toggle("hidden", !hasDisabled);
+        document.getElementById("usersTable").innerHTML = `
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>${uRows}</tbody>
+        `;
+      }
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", login);
+    document.getElementById("showRegisterBtn").addEventListener("click", () => toggleAuthView(true));
+    document.getElementById("showLoginBtn").addEventListener("click", () => toggleAuthView(false));
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+    document.getElementById("resetBtn").addEventListener("click", resetDemoData);
+    document.getElementById("removeDisabledBtn").addEventListener("click", removeDisabledUsers);
+    document.getElementById("registerBtn").addEventListener("click", registerUser);
+    document.getElementById("submitReqBtn").addEventListener("click", submitRequest);
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("statusFilter").addEventListener("change", render);
+
+    document.getElementById("drawerBackdrop").addEventListener("click", e => {
+      if (e.target.id === "drawerBackdrop") closeDrawer();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeDrawer();
+    });
+
+    document.getElementById("requestsTable").addEventListener("click", e => {
+      const cancelBtn = e.target.closest("[data-cancel-ticket]");
+      if (cancelBtn) return cancelRequest(cancelBtn.dataset.cancelTicket);
+      const rateBtn = e.target.closest("[data-rate-ticket]");
+      if (rateBtn) return openFeedbackDrawer(rateBtn.dataset.rateTicket);
+      const techBtn = e.target.closest("[data-tech-ticket]");
+      if (techBtn) return openTechDrawer(techBtn.dataset.techTicket);
+    });
+
+    document.getElementById("requestsTable").addEventListener("change", e => {
+      const assignSelect = e.target.closest("[data-assign-ticket]");
+      if (assignSelect) assignTech(assignSelect.dataset.assignTicket, assignSelect.value);
+    });
+
+    document.getElementById("usersTable").addEventListener("change", e => {
+      const roleSelect = e.target.closest("[data-user-role]");
+      if (roleSelect) updateUserRole(roleSelect.dataset.userRole, roleSelect.value);
+    });
+
+    document.getElementById("usersTable").addEventListener("click", e => {
+      const toggleBtn = e.target.closest("[data-toggle-user]");
+      if (toggleBtn) return toggleUserActive(toggleBtn.dataset.toggleUser);
+      const removeBtn = e.target.closest("[data-remove-user]");
+      if (removeBtn) removeUser(removeBtn.dataset.removeUser);
+    });
+
+    render();
+  </script>
+</body>
+</html>
